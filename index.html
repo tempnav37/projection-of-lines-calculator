@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projection of Lines Calculator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        p {
+            text-align: center;
+            color: #7f8c8d;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            background: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-weight: 600;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            color: #34495e;
+        }
+        input {
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 1em;
+        }
+        input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+
+        /* Remove arrows for Chrome, Safari, Edge, Opera */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Remove arrows for Firefox */
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        .btn-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        button.clear-btn {
+            background-color: #e74c3c;
+            margin-left: 10px;
+        }
+        button.clear-btn:hover {
+            background-color: #c0392b;
+        }
+        #error-msg {
+            color: #e74c3c;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Projection of Lines Calculator</h2>
+    <p>Created and Designed by : Om Mandlik</p>
+
+    <div class="grid-container" id="input-form">
+        <div class="input-group">
+            <label for="TL">True Length (TL)</label>
+            <input type="number" id="TL" step="any">
+        </div>
+        <div class="input-group">
+            <label for="PD">Distance Between Projectors (PD)</label>
+            <input type="number" id="PD" step="any">
+        </div>
+        <div class="input-group">
+            <label for="EL">Front View Length (EL)</label>
+            <input type="number" id="EL" step="any">
+        </div>
+        <div class="input-group">
+            <label for="EH">Elevation Height Diff (EH)</label>
+            <input type="number" id="EH" step="any">
+        </div>
+        <div class="input-group">
+            <label for="PL">Top View Length (PL)</label>
+            <input type="number" id="PL" step="any">
+        </div>
+        <div class="input-group">
+            <label for="PH">Plan Depth Diff (PH)</label>
+            <input type="number" id="PH" step="any">
+        </div>
+        
+        <div class="input-group">
+            <label for="theta">True Angle with HP (&theta;&deg;)</label>
+            <input type="number" id="theta" step="any">
+        </div>
+        <div class="input-group">
+            <label for="alpha">Apparent FV Angle (&alpha;&deg;)</label>
+            <input type="number" id="alpha" step="any">
+        </div>
+        <div class="input-group">
+            <label for="phi">True Angle with VP (&phi;&deg;)</label>
+            <input type="number" id="phi" step="any">
+        </div>
+        <div class="input-group">
+            <label for="beta">Apparent TV Angle (&beta;&deg;)</label>
+            <input type="number" id="beta" step="any">
+        </div>
+    </div>
+
+    <div class="btn-container">
+        <button onclick="calculateProjection()">Solve Projection</button>
+        <button class="clear-btn" onclick="clearFields()">Clear All</button>
+    </div>
+
+    <div id="error-msg"></div>
+
+    <script>
+        // Math helper functions
+        const toRad = (deg) => deg * (Math.PI / 180);
+        const toDeg = (rad) => rad * (180 / Math.PI);
+
+        // Core Triangle Solver Logic
+        function solveTriangle(H, B, V, A) {
+            let rad = A !== null ? toRad(A) : null;
+
+            if (H !== null && B !== null) {
+                if (V === null) V = Math.sqrt(Math.max(0, H*H - B*B));
+                if (A === null) A = toDeg(Math.acos(Math.max(-1, Math.min(1, B/H))));
+            } 
+            else if (H !== null && V !== null) {
+                if (B === null) B = Math.sqrt(Math.max(0, H*H - V*V));
+                if (A === null) A = toDeg(Math.asin(Math.max(-1, Math.min(1, V/H))));
+            } 
+            else if (H !== null && A !== null) {
+                if (B === null) B = H * Math.cos(rad);
+                if (V === null) V = H * Math.sin(rad);
+            } 
+            else if (B !== null && V !== null) {
+                if (H === null) H = Math.sqrt(B*B + V*V);
+                if (A === null) A = toDeg(Math.atan2(V, B));
+            } 
+            else if (B !== null && A !== null) {
+                if (H === null) H = B / Math.cos(rad);
+                if (V === null) V = B * Math.tan(rad);
+            } 
+            else if (V !== null && A !== null) {
+                if (H === null) H = V / Math.sin(rad);
+                if (B === null) B = V / Math.tan(rad);
+            }
+            return [H, B, V, A];
+        }
+
+        function calculateProjection() {
+            document.getElementById('error-msg').innerText = ""; // Clear errors
+
+            // 1. Gather Inputs
+            const keys = ['TL', 'EL', 'PL', 'PD', 'EH', 'PH', 'theta', 'phi', 'alpha', 'beta'];
+            let params = {};
+            
+            keys.forEach(key => {
+                let val = document.getElementById(key).value;
+                params[key] = val !== "" ? parseFloat(val) : null;
+            });
+
+            // 2. Define the 4 Triangles based on your matrix
+            const triangles = [
+                { name: 'FVT', H: 'TL', B: 'PL', V: 'EH', A: 'theta' },
+                { name: 'FVA', H: 'EL', B: 'PD', V: 'EH', A: 'alpha' },
+                { name: 'TVT', H: 'TL', B: 'EL', V: 'PH', A: 'phi' },
+                { name: 'TVA', H: 'PL', B: 'PD', V: 'PH', A: 'beta' }
+            ];
+
+            // 3. Iterative Solver
+            try {
+                for (let cycle = 0; cycle < 10; cycle++) {
+                    let changed = false;
+
+                    for (let tri of triangles) {
+                        let H = params[tri.H];
+                        let B = params[tri.B];
+                        let V = params[tri.V];
+                        let A = params[tri.A];
+
+                        let [nH, nB, nV, nA] = solveTriangle(H, B, V, A);
+
+                        // Update parameters if new values were found
+                        if (H === null && nH !== null) { params[tri.H] = nH; changed = true; }
+                        if (B === null && nB !== null) { params[tri.B] = nB; changed = true; }
+                        if (V === null && nV !== null) { params[tri.V] = nV; changed = true; }
+                        if (A === null && nA !== null) { params[tri.A] = nA; changed = true; }
+                    }
+
+                    if (!changed) break; // Exit early if nothing left to solve
+                }
+
+                // 4. Populate the UI with results
+                keys.forEach(key => {
+                    if (params[key] !== null) {
+                        // Round to 2 decimal places for clean UI
+                        document.getElementById(key).value = params[key].toFixed(2);
+                    }
+                });
+
+                // Simple validation check
+                if (Object.values(params).includes(null)) {
+                    document.getElementById('error-msg').innerText = "Not enough information to solve completely. Add more parameters.";
+                }
+
+            } catch (err) {
+                document.getElementById('error-msg').innerText = "Mathematical Error: Check if your geometry is physically possible.";
+            }
+        }
+
+        function clearFields() {
+            const keys = ['TL', 'EL', 'PL', 'PD', 'EH', 'PH', 'theta', 'phi', 'alpha', 'beta'];
+            keys.forEach(key => document.getElementById(key).value = "");
+            document.getElementById('error-msg').innerText = "";
+        }
+    </script>
+</body>
+</html>
